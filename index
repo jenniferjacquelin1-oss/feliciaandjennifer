@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <meta name="theme-color" content="#667eea"/>
+  <meta name="description" content="Portal Presensi Digital Kelas XII-G - Platform absensi mandiri untuk guru"/>
+  <title>🌐 Portal Presensi Digital XII-G</title>
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* ===== RESET & BASE STYLES (Mobile-First) ===== */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --primary: #667eea;
+      --primary-dark: #5568d3;
+      --secondary: #764ba2;
+      --success: #28a745;
+      --warning: #ffc107;
+      --danger: #dc3545;
+      --light: #f8f9fa;
+      --dark: #343a40;
+      --gray: #6c757d;
+      --border: #e9ecef;
+      --shadow: 0 10px 30px rgba(0,0,0,0.15);
+      --radius: 16px;
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      min-height: 100vh;
+      color: var(--dark);
+      line-height: 1.6;
+      padding: 12px;
+    }
+    
+    /* ===== CONTAINER ===== */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    
+    /* ===== HEADER ===== */
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 25px 20px;
+      text-align: center;
+      position: relative;
+    }
+    
+    .header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+    
+    .header .subtitle {
+      font-size: 0.95rem;
+      opacity: 0.95;
+      margin-bottom: 12px;
+    }
+    
+    .admin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.2);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      backdrop-filter: blur(10px);
+    }
+    
+    .header-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+    
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .btn-primary {
+      background: white;
+      color: var(--primary);
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+    
+    .btn-outline {
+      background: transparent;
+      color: white;
+      border: 2px solid rgba(255,255,255,0.6);
+    }
+    
+    .btn-outline:hover {
+      background: rgba(255,255,255,0.15);
+    }
+    
+    /* ===== SCHEDULE CONTAINER ===== */
+    .schedule-container {
+      padding: 20px;
+    }
+    
+    .day-section {
+      margin-bottom: 28px;
+      animation: fadeIn 0.4s ease;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .day-header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 14px 20px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .day-header::before {
+      content: "📅";
+      font-size: 1.2rem;
+    }
+    
+    .sessions-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    
+    /* ===== SESSION CARD ===== */
+    .session-card {
+      background: var(--light);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .session-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    
+    .session-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+      border-color: var(--primary);
+    }
+    
+    .session-card:hover::before {
+      opacity: 1;
+    }
+    
+    .session-card.filled {
+      background: #d4edda;
+      border-color: var(--success);
+      opacity: 0.95;
+    }
+    
+    .session-card.filled::before {
+      background: var(--success);
+      opacity: 1;
+    }
+    
+    .session-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    
+    .session-header h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--dark);
+      flex: 1;
+      min-width: 0;
+    }
+    
+    .status-badge {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    
+    .status-badge.pending {
+      background: #fff3cd;
+      color: #856404;
+    }
+    
+    .status-badge.completed {
+      background: var(--success);
+      color: white;
+    }
+    
+    .session-time {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--gray);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      font-weight: 500;
+    }
+    
+    .session-time::before {
+      content: "🕐";
+    }
+    
+    .session-info {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      color: var(--gray);
+      flex-wrap: wrap;
+    }
+    
+    .session-info span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    
+    .submit-btn {
+      width: 100%;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .submit-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+    
+    .submit-btn:disabled {
+      background: var(--gray);
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+    
+    /* ===== MODAL (Attendance Form) ===== */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      animation: fadeIn 0.2s ease;
+    }
+    
+    .modal.active {
+      display: flex;
+    }
+    
+    .modal-content {
+      background: white;
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+      animation: slideUp 0.3s ease;
+    }
+    
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    
+    .modal-header {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      background: white;
+      z-index: 1;
+    }
+    
+    .modal-header h3 {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+    
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--gray);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+    
+    .modal-close:hover {
+      background: var(--light);
+      color: var(--dark);
+    }
+    
+    .modal-body {
+      padding: 20px;
+    }
+    
+    .student-list {
+      display: grid;
+      gap: 10px;
+      max-height: 400px;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    
+    .student-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: var(--light);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      border: 2px solid transparent;
+    }
+    
+    .student-item:hover {
+      background: #e9ecef;
+    }
+    
+    .student-item.selected {
+      border-color: var(--primary);
+      background: #f0f4ff;
+    }
+    
+    .student-checkbox {
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--gray);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+    
+    .student-item.selected .student-checkbox {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+    
+    .student-item.selected .student-checkbox::after {
+      content: "✓";
+      font-weight: bold;
+      font-size: 14px;
+    }
+    
+    .student-name {
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+    
+    .modal-footer {
+      padding: 16px 20px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 10px;
+      position: sticky;
+      bottom: 0;
+      background: white;
+    }
+    
+    .btn-cancel {
+      flex: 1;
+      padding: 12px;
+      background: var(--light);
+      color: var(--dark);
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    
+    .btn-cancel:hover {
+      background: #e2e6ea;
+    }
+    
+    .btn-submit {
+      flex: 1;
+      padding: 12px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+    
+    /* ===== TOAST NOTIFICATION ===== */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--success);
+      color: white;
+      padding: 14px 24px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      display: none;
+      animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s;
+      z-index: 2000;
+      font-weight: 500;
+      max-width: 320px;
+    }
+    
+    .toast.error {
+      background: var(--danger);
+    }
+    
+    @keyframes slideIn {
+      from { transform: translateX(400px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    
+    @keyframes fadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+    
+    /* ===== LOADING SPINNER ===== */
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 1s linear infinite;
+      margin-right: 8px;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    .loading-text {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 30px;
+      color: var(--gray);
+    }
+    
+    /* ===== FOOTER ===== */
+    .footer {
+      text-align: center;
+      padding: 20px;
+      color: var(--gray);
+      font-size: 0.9rem;
+      border-top: 1px solid var(--border);
+      background: var(--light);
+    }
+    
+    .footer a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    
+    /* ===== RESPONSIVE BREAKPOINTS ===== */
+    
+    /* Tablet (768px+) */
+    @media (min-width: 768px) {
+      body { padding: 20px; }
+      .header h1 { font-size: 2rem; }
+      .header .subtitle { font-size: 1.05rem; }
+      .sessions-grid { grid-template-columns: repeat(2, 1fr); }
+      .session-card { padding: 22px; }
+      .modal-content { max-width: 600px; }
+    }
+    
+    /* Desktop (1024px+) */
+    @media (min-width: 1024px) {
+      .header { padding: 35px 20px; }
+      .header h1 { font-size: 2.3rem; }
+      .schedule-container { padding: 30px; }
+      .sessions-grid { grid-template-columns: repeat(3, 1fr); }
+      .day-header { font-size: 1.3rem; padding: 16px 25px; }
+      .session-card { padding: 24px; }
+    }
+    
+    /* Large Desktop (1200px+) */
+    @media (min-width: 1200px) {
+      .sessions-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    
+    /* ===== ACCESSIBILITY ===== */
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+    
+    /* Focus states for keyboard navigation */
+    .btn:focus, 
+    .submit-btn:focus,
+    .student-item:focus {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+    
+    /* ===== PRINT STYLES ===== */
+    @media print {
+      body { background: white; padding: 0; }
+      .container { box-shadow: none; border-radius: 0; }
+      .header, .footer, .submit-btn, .modal { display: none !important; }
+      .session-card { break-inside: avoid; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <header class="header">
+      <h1>🌐 Portal Presensi Digital XII-G</h1>
+      <p class="subtitle">Platform Pendataan Kehadiran Siswa Kelas XII-G</p>
+      <div class="admin-badge">
+        👥 Administrator: Felicia Selistio & Jennifer Jacquelin Tan
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-outline" onclick="refreshStatus()">
+          🔄 Refresh Status
+        </button>
+        <button class="btn btn-primary" onclick="showHelp()">
+          ❓ Panduan
+        </button>
+      </div>
+    </header>
+
+    <!-- SCHEDULE -->
+    <main class="schedule-container" id="scheduleContainer">
+      <!-- Content will be dynamically generated by JavaScript -->
+      <div class="loading-text">
+        <div class="spinner"></div>
+        Memuat jadwal pelajaran...
+      </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <p>© 2026 Portal Presensi XII-G | Data tersimpan di Google Sheets</p>
+      <p>📧 Notifikasi ke: <a href="mailto:jennifer.jacquelin1@gmail.com">jennifer.jacquelin1@gmail.com</a></p>
+    </footer>
+  </div>
+
+  <!-- MODAL: Attendance Form -->
+  <div class="modal" id="attendanceModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">Isi Absensi</h3>
+        <button class="modal-close" onclick="closeModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom: 15px; color: var(--gray);">
+          Pilih siswa yang <strong>HADIR</strong> pada sesi ini:
+        </p>
+        <div class="student-list" id="studentList">
+          <!-- Students will be loaded here -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" onclick="closeModal()">Batal</button>
+        <button class="btn-submit" onclick="submitAttendance()">
+          ✓ Kirim Absensi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toast">✓ Absensi berhasil dikirim!</div>
+
+  <script>
+    // ===== CONFIGURATION =====
+    const CONFIG = {
+      // Ganti dengan ID Google Sheet Anda
+      SHEET_ID: '10QZvao4IcnwCrNxVUjbf01NgQYvWjMokoe2Wk401M5s',
+      // Ganti dengan URL Google Form Anda
+      FORM_URL: 'https://docs.google.com/forms/d/e/1FAIpQLSfn6dl-9Vy0P7AhNhHpibFLsYsfEYTzo2TmQrB0oXhcfH4Oiw/formResponse',
+      // Field names dari Google Form (sesuaikan dengan form Anda)
+      FORM_FIELDS: {
+        day: 'entry.2080268097',    // Ganti dengan ID field "Hari"
+        subject: 'entry.999083586', // Ganti dengan ID field "Mata Pelajaran"
+        time: 'entry.490551730',    // Ganti dengan ID field "Waktu"
+        students: 'entry.1947709599' // Ganti dengan ID field "Siswa Hadir"
+      },
+      // API Key untuk Google Sheets API (opsional, untuk real-time status)
+      API_KEY: 'AQ.Ab8RN6IXcsGuzTLzXuJmya_ABSJuo8OnbwSxpyxhFDm6umOi_A',
+      // Refresh interval dalam milidetik
+      REFRESH_INTERVAL: 30000
+    };
+
+    // ===== DATA: Schedule =====
+    const SCHEDULE = {
+      'Senin': [
+        { time: '07.15-08.00', subject: 'Upacara', sessions: 1 },
+        { time: '08.00-08.45', subject: 'Bahasa Indonesia', sessions: 1 },
+        { time: '08.45-10.15', subject: 'Seni Budaya', sessions: 2 },
+        { time: '10.30-12.00', subject: 'PKN', sessions: 2 },
+        { time: '12.45-13.30', subject: 'Informatika', sessions: 1 },
+        { time: '13.30-15.45', subject: 'PJOK', sessions: 3 }
+      ],
+      'Selasa': [
+        { time: '07.15-09.30', subject: 'Matematika Lanjut', sessions: 3 },
+        { time: '09.30-10.15', subject: 'Fisika', sessions: 1 },
+        { time: '10.30-13.30', subject: 'Agama', sessions: 3 },
+        { time: '13.30-15.45', subject: 'Kimia', sessions: 3 }
+      ],
+      'Rabu': [
+        { time: '07.15-08.45', subject: 'PKWU', sessions: 2 },
+        { time: '08.45-10.15', subject: 'Matematika Wajib', sessions: 2 },
+        { time: '10.30-12.00', subject: 'Fisika', sessions: 2 },
+        { time: '12.45-14.15', subject: 'Kimia', sessions: 2 },
+        { time: '14.15-15.45', subject: 'Informatika', sessions: 2 }
+      ],
+      'Kamis': [
+        { time: '07.15-08.45', subject: 'Matematika Wajib', sessions: 2 },
+        { time: '08.45-10.15', subject: 'Sejarah', sessions: 2 },
+        { time: '10.30-12.00', subject: 'Bahasa Inggris', sessions: 2 },
+        { time: '12.45-14.15', subject: 'Fisika', sessions: 2 },
+        { time: '14.15-15.45', subject: 'Informatika', sessions: 2 }
+      ],
+      'Jumat': [
+        { time: '07.15-07.55', subject: 'Kegiatan Jumat', sessions: 1 },
+        { time: '07.55-09.55', subject: 'Bahasa Indonesia', sessions: 3 },
+        { time: '10.10-11.30', subject: 'Matematika Lanjut', sessions: 2 }
+      ]
+    };
+
+    // ===== DATA: Students (37 names) =====
+    const STUDENTS = [
+      'Alessandro Rafael Ferdiyanto','Alexander Karyadi','Alfi Quaresma Aguero',
+      'Anastasya Permata Sari','Cahaya Nur Aliyya','Christyan Doni Saputra',
+      'Delbert Noah Darmawan','Edelwin Suviryananda Yovandra','Ervan Kurniawan',
+      'Farel Faidil Mili','Farizha Aqila','Fathir Rezky Anandaputra',
+      'Felicia Selistio','Fitri Nurfaizah Chairani','Jason Leonard Hadiputra',
+      'Jennifer Jacquelin Tan','Jenson Hernando','Jessica Amelia Tandyo',
+      'Jordan Thiery Kurniawan','Keylin Candra','Khaedar Anas','Lois Marcello',
+      'Marciano Liputra','Melinda Odelia Xie','Muhammad Radeffa Putra Irawan',
+      'Nailah Alya Ramadhani','Nazwa Islamy Ramadhani','Nurlintang Aurellia An Nashifah',
+      'Radisya Ariyadika Maulana','Rafa Adhitya Darmanto','Rara Cinta Julinar',
+      'Regita Octavia Palebangan','Ridwan','Steven Edwards','Vincent Louis Kang',
+      'Violita Erlani Putri','Yandri Tonapa'
+    ].sort(); // Ensure alphabetical order
+
+    // ===== STATE =====
+    let currentSession = null;
+    let selectedStudents = new Set();
+    let filledSessions = new Set(); // Format: "Day-Subject-SessionIndex"
+
+    // ===== INIT =====
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSchedule();
+      checkAttendanceStatus();
+      // Auto-refresh status
+      setInterval(checkAttendanceStatus, CONFIG.REFRESH_INTERVAL);
+    });
+
+    // ===== RENDER SCHEDULE =====
+    function renderSchedule() {
+      const container = document.getElementById('scheduleContainer');
+      container.innerHTML = '';
+      
+      const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+      
+      days.forEach((day, dayIndex) => {
+        if (!SCHEDULE[day]) return;
+        
+        const daySection = document.createElement('div');
+        daySection.className = 'day-section';
+        daySection.style.animationDelay = `${dayIndex * 0.1}s`;
+        
+        daySection.innerHTML = `
+          <div class="day-header">${day}</div>
+          <div class="sessions-grid" id="sessions-${day}"></div>
+        `;
+        
+        container.appendChild(daySection);
+        
+        const grid = daySection.querySelector('.sessions-grid');
+        
+        SCHEDULE[day].forEach((item, itemIndex) => {
+          // Create card for each session
+          for (let s = 1; s <= item.sessions; s++) {
+            const sessionKey = `${day}-${item.subject}-${s}`;
+            const isFilled = filledSessions.has(sessionKey);
+            
+            const card = document.createElement('div');
+            card.className = `session-card ${isFilled ? 'filled' : ''}`;
+            card.dataset.day = day;
+            card.dataset.subject = item.subject;
+            card.dataset.time = item.time;
+            card.dataset.session = s;
+            card.dataset.key = sessionKey;
+            
+            card.innerHTML = `
+              <div class="session-header">
+                <h3>${item.subject}</h3>
+                <span class="status-badge ${isFilled ? 'completed' : 'pending'}">
+                  ${isFilled ? '✓ Sudah Diabsen' : '○ Belum Diisi'}
+                </span>
+              </div>
+              <div class="session-time">${item.time}</div>
+              <div class="session-info">
+                <span>📅 ${day}</span>
+                <span>🔢 Sesi ${s}/${item.sessions}</span>
+              </div>
+              <button class="submit-btn" ${isFilled ? 'disabled' : ''} 
+                      onclick="openAttendanceForm('${day}', '${item.subject}', '${item.time}', ${s})">
+                ${isFilled ? '✓ Terkirim' : '📝 Isi Absensi'}
+              </button>
+            `;
+            
+            grid.appendChild(card);
+          }
+        });
+      });
+    }
+
+    // ===== CHECK ATTENDANCE STATUS (Real-time) =====
+    async function checkAttendanceStatus() {
+      // Jika SHEET_ID belum dikonfigurasi, skip API call
+      if (CONFIG.SHEET_ID === 'YOUR_GOOGLE_SHEET_ID_HERE') {
+        console.log('⚠️ Konfigurasi Google Sheets belum lengkap');
+        return;
+      }
+      
+      try {
+        // Menggunakan Google Sheets API v4
+        const range = 'Responses!B:E'; // Sesuaikan dengan struktur sheet Anda
+        const url = `https://sheets.googleapis.com/v4/spreadsheets/${CONFIG.SHEET_ID}/values/${range}?key=${CONFIG.API_KEY}`;
+        
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('Gagal mengambil data');
+        
+        const data = await response.json();
+        filledSessions.clear();
+        
+        // Parse rows (skip header)
+        if (data.values) {
+          data.values.slice(1).forEach(row => {
+            // Asumsi kolom: [Timestamp, Hari, Mapel, Sesi, ...]
+            const day = row[1]?.trim();
+            const subject = row[2]?.trim();
+            const session = row[3]?.trim();
+            if (day && subject && session) {
+              filledSessions.add(`${day}-${subject}-${session}`);
+            }
+          });
+        }
+        
+        // Update UI
+        updateStatusIndicators();
+        
+      } catch (error) {
+        console.error('❌ Error checking status:', error);
+        // Fallback: jangan tampilkan error ke user agar tidak mengganggu
+      }
+    }
+
+    // ===== UPDATE STATUS INDICATORS =====
+    function updateStatusIndicators() {
+      document.querySelectorAll('.session-card').forEach(card => {
+        const key = card.dataset.key;
+        const isFilled = filledSessions.has(key);
+        const badge = card.querySelector('.status-badge');
+        const btn = card.querySelector('.submit-btn');
+        
+        if (isFilled) {
+          card.classList.add('filled');
+          badge.className = 'status-badge completed';
+          badge.textContent = '✓ Sudah Diabsen';
+          btn.disabled = true;
+          btn.innerHTML = '✓ Terkirim';
+        } else {
+          card.classList.remove('filled');
+          badge.className = 'status-badge pending';
+          badge.textContent = '○ Belum Diisi';
+          btn.disabled = false;
+          btn.innerHTML = '📝 Isi Absensi';
+        }
+      });
+    }
+
+    // ===== OPEN ATTENDANCE FORM =====
+    function openAttendanceForm(day, subject, time, session) {
+      currentSession = { day, subject, time, session };
+      
+      // Set modal title
+      document.getElementById('modalTitle').textContent = 
+        `Absensi: ${subject} (${day} ${time})`;
+      
+      // Render student list
+      const studentList = document.getElementById('studentList');
+      studentList.innerHTML = '';
+      
+      STUDENTS.forEach((name, index) => {
+        const item = document.createElement('div');
+        item.className = 'student-item';
+        item.dataset.index = index;
+        item.onclick = () => toggleStudent(item, name);
+        
+        item.innerHTML = `
+          <div class="student-checkbox"></div>
+          <span class="student-name">${name}</span>
+        `;
+        
+        studentList.appendChild(item);
+      });
+      
+      // Reset selection
+      selectedStudents.clear();
+      
+      // Show modal
+      document.getElementById('attendanceModal').classList.add('active');
+      document.body.style.overflow = 'hidden'; // Prevent background scroll
+    }
+
+    // ===== TOGGLE STUDENT SELECTION =====
+    function toggleStudent(element, name) {
+      element.classList.toggle('selected');
+      
+      if (selectedStudents.has(name)) {
+        selectedStudents.delete(name);
+      } else {
+        selectedStudents.add(name);
+      }
+    }
+
+    // ===== CLOSE MODAL =====
+    function closeModal() {
+      document.getElementById('attendanceModal').classList.remove('active');
+      document.body.style.overflow = '';
+      currentSession = null;
+      selectedStudents.clear();
+    }
+
+    // ===== SUBMIT ATTENDANCE =====
+    async function submitAttendance() {
+      if (!currentSession) return;
+      
+      if (selectedStudents.size === 0) {
+        showToast('⚠️ Pilih minimal 1 siswa yang hadir', true);
+        return;
+      }
+      
+      const btn = document.querySelector('.btn-submit');
+      const originalText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<div class="spinner"></div> Mengirim...';
+      
+      try {
+        // Prepare form data
+        const formData = new FormData();
+        formData.append(CONFIG.FORM_FIELDS.day, currentSession.day);
+        formData.append(CONFIG.FORM_FIELDS.subject, currentSession.subject);
+        formData.append(CONFIG.FORM_FIELDS.time, currentSession.time);
+        formData.append(CONFIG.FORM_FIELDS.students, 
+          Array.from(selectedStudents).join(', '));
+        
+        // Submit to Google Form
+        await fetch(CONFIG.FORM_URL, {
+          method: 'POST',
+          mode: 'no-cors', // Required for Google Forms
+          body: formData
+        });
+        
+        // Mark session as filled locally (optimistic update)
+        const key = `${currentSession.day}-${currentSession.subject}-${currentSession.session}`;
+        filledSessions.add(key);
+        updateStatusIndicators();
+        
+        // Show success
+        showToast('✓ Absensi berhasil dikirim!');
+        closeModal();
+        
+        // Optional: trigger email notification via Apps Script webhook
+        // await triggerEmailNotification(currentSession, selectedStudents);
+        
+      } catch (error) {
+        console.error('Submission error:', error);
+        showToast('❌ Gagal mengirim absensi. Coba lagi.', true);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+      }
+    }
+
+    // ===== SHOW TOAST NOTIFICATION =====
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast ${isError ? 'error' : ''}`;
+      toast.style.display = 'block';
+      
+      // Auto hide after animation
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 3000);
+    }
+
+    // ===== REFRESH STATUS MANUAL =====
+    function refreshStatus() {
+      showToast('🔄 Memuat data terbaru...');
+      checkAttendanceStatus();
+    }
+
+    // ===== HELP / GUIDANCE =====
+    function showHelp() {
+      alert(`📋 PANDUAN PENGGUNAAN:
+
+1️⃣ Pilih hari dan mata pelajaran yang sedang diajar
+2️⃣ Klik "Isi Absensi" pada sesi yang sesuai
+3️⃣ Centang siswa yang hadir (bisa multiple)
+4️⃣ Klik "Kirim Absensi" untuk menyimpan data
+
+✨ FITUR:
+• Status real-time: sesi yang sudah diisi akan berwarna hijau
+• Responsive: bisa diakses via HP, tablet, atau laptop
+• Auto-save: data langsung terkirim ke Google Sheets
+
+📧 Data akan dikirim ke:
+jennifer.jacquelin1@gmail.com
+
+🔄 Refresh halaman untuk melihat update terbaru.`);
+    }
+
+    // ===== CLOSE MODAL ON OUTSIDE CLICK =====
+    document.getElementById('attendanceModal').addEventListener('click', (e) => {
+      if (e.target.id === 'attendanceModal') {
+        closeModal();
+      }
+    });
+
+    // ===== KEYBOARD NAVIGATION =====
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+
+    // ===== TOUCH OPTIMIZATION =====
+    // Prevent double-tap zoom on mobile
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', (e) => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300) {
+        e.preventDefault();
+      }
+      lastTouchEnd = now;
+    }, { passive: false });
+  </script>
+</body>
+</html>
